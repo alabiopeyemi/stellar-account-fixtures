@@ -60,8 +60,16 @@ def read_sidecar(sidecar: Path) -> dict:
 
 
 def count_fixtures() -> int:
+    """Count fixture directories that hold both account.json and fixture.toml.
+
+    A missing fixtures/ directory counts as zero, not as the last known value: the count
+    is a measurement of what is on disk, and a checkout where the corpus did not
+    materialise must not publish a number, so --check reports it as stale instead of
+    passing on a machine that holds no corpus. Zero matches count_networks(), which
+    returns (0, 0) for the same absence.
+    """
     if not FIXTURES_DIR.is_dir():
-        return 9
+        return 0
     return len(
         [
             p
